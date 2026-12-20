@@ -1,0 +1,23 @@
+# Production on tybozen-server: the image comes from GHCR (.github/workflows/deploy.yml) and the
+# server never builds. scripts/deploy.sh sets IMAGE_TAG (the commit sha) and starts this file as
+# compose project "neomyth". Local build instead: README.md, Production, Docker locally.
+name: neomyth
+
+services:
+  web:
+    image: ghcr.io/mhdrezky/neomyth-web:${IMAGE_TAG:?set IMAGE_TAG (scripts/deploy.sh sets it)}
+    restart: unless-stopped
+    # Healthcheck: HEALTHCHECK in web/Dockerfile (docker compose up --wait waits for it).
+    mem_limit: 64m
+    networks:
+      edge:
+        aliases:
+          - neomyth-web
+
+# HTTPS for neomyth.tybozen.com comes from the shared edge Caddy (repo saas-gateway,
+# deploy/caddy/Caddyfile). It proxies to neomyth-web:80 on the tybozen-edge network, which must
+# exist before `docker compose up` (scripts/deploy.sh creates it when missing).
+networks:
+  edge:
+    name: tybozen-edge
+    external: true
