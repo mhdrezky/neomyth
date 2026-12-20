@@ -1,0 +1,30 @@
+name: CI
+
+# Builds the web app (web/, Astro) on every pull request and on pushes to development and main.
+# A green run for a push to main starts Deploy (.github/workflows/deploy.yml).
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Build web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_SITE_URL: https://neomyth.tybozen.com
